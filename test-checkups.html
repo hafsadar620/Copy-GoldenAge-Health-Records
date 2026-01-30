@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Upcoming Checkups</title>
+</head>
+<body>
+    <h1>Test Upcoming Checkups API</h1>
+    <button onclick="testAPI()">Test API Call</button>
+    <div id="output"></div>
+
+    <script>
+        async function testAPI() {
+            const token = localStorage.getItem('authToken');
+            const output = document.getElementById('output');
+            
+            output.innerHTML = '<p>Testing...</p>';
+            output.innerHTML += '<p>Token: ' + (token ? 'Found' : 'NOT FOUND') + '</p>';
+            
+            if (!token) {
+                output.innerHTML += '<p style="color: red;">ERROR: No token found. Please login first at http://localhost:5000</p>';
+                return;
+            }
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/residents/upcoming-checkups/list', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                output.innerHTML += '<p>Response Status: ' + response.status + '</p>';
+                
+                const data = await response.json();
+                output.innerHTML += '<p>Response Data:</p>';
+                output.innerHTML += '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                
+                if (data.success && data.residents) {
+                    output.innerHTML += '<h3>Patients Found: ' + data.count + '</h3>';
+                    data.residents.forEach(r => {
+                        output.innerHTML += '<p>- ' + r.name + ' (Room ' + r.room + ') - Checkup: ' + r.checkupDate + '</p>';
+                    });
+                }
+            } catch (error) {
+                output.innerHTML += '<p style="color: red;">Error: ' + error.message + '</p>';
+            }
+        }
+    </script>
+</body>
+</html>
